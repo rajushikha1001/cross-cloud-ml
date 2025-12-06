@@ -1,0 +1,37 @@
+name: Deploy to Azure
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_tag:
+        required: true
+        type: string
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Azure Login
+        uses: azure/login@v2
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Azure Container Registry login
+        run: |
+          az acr login --name ${{ secrets.REGISTRY_URL }}
+
+      - name: Build and push image
+        run: |
+          IMAGE=${{ secrets.REGISTRY_URL }}.azurecr.io/cross-cloud-ml:${{ github.event.inputs.image_tag }}
+          docker build -t $IMAGE -f docker/Dockerfile .
+          docker push $IMAGE
+
+      - name: Deploy to Azure Web App for Containers
+        run: |
+          az webapp config container set \
+            --resource-group ${{ secrets.AZURE_RG }} \
+            --name ${{ secrets.AZURE_WEBAPP_NAME }} \
+            --docker-custom-image-name $IMAGE

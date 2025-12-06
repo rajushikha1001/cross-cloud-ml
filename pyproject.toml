@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68.0", "wheel"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cross-cloud-ml"
+version = "0.1.0"
+description = "Cross-cloud AI/ML and analytics on AWS + Azure"
+authors = [{ name = "Your Name" }]
+dependencies = [
+    "boto3==1.35.0",
+    "azure-storage-blob==12.20.0",
+    "pandas==2.2.2",
+    "numpy==1.26.4",
+    "scikit-learn==1.5.1",
+    "fastapi==0.115.0",
+    "uvicorn[standard]==0.30.0",
+    "gunicorn==22.0.0",
+    "pydantic==2.8.2",
+    "pyyaml==6.0.2",
+    "jsonschema==4.23.0",
+    "loguru==0.7.2"
+]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
